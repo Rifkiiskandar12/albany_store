@@ -70,3 +70,44 @@ export async function resendVerificationEmail(email: string): Promise<void> {
     throw error;
   }
 }
+
+export interface SignUpOwnerParams {
+  email: string;
+  password: string;
+  fullName: string;
+  storeName: string;
+  emailRedirectTo: string;
+}
+
+export async function signUpOwner(params: SignUpOwnerParams): Promise<SignInResult> {
+  const { data, error } = await supabase.auth.signUp({
+    email: params.email.trim(),
+    password: params.password,
+    options: {
+      emailRedirectTo: params.emailRedirectTo,
+      data: {
+        full_name: params.fullName.trim(),
+        pending_store_name: params.storeName.trim(),
+      },
+    },
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return {
+    user: data.user,
+    session: data.session,
+  };
+}
+
+export async function createStoreWithOwner(storeName: string): Promise<void> {
+  const { error } = await supabase.rpc('create_store_with_owner', {
+    p_store_name: storeName.trim(),
+  });
+
+  if (error) {
+    throw error;
+  }
+}

@@ -1,7 +1,9 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { AuthLayout } from '../../components/layout/AuthLayout';
+import { useTenant } from '../tenant/hooks/useTenant';
 import { useAuth } from './hooks/useAuth';
+import { createStoreWithOwner } from './services/authService';
 
 interface CallbackUrlState {
   errorCode: string | null;
@@ -43,18 +45,68 @@ function getCallbackErrorMessage(errorCode: string | null, errorDescription: str
 }
 
 export function AuthCallbackPage() {
-  const { user, isAuthenticated, loading } = useAuth();
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
+  const { memberId, loading: tenantLoading, refreshTenant } = useTenant();
   const location = useLocation();
+  const [creatingStore, setCreatingStore] = useState(false);
+  const [storeError, setStoreError] = useState<string | null>(null);
+  const attemptedRef = useRef(false);
 
   const urlState = useMemo(
     () => parseCallbackUrl(location.search, location.hash),
     [location.search, location.hash]
   );
 
-  if (loading) {
+  const pendingStoreName =
+    typeof user?.user_metadata?.pending_store_name === 'string'
+      ? user.user_metadata.pending_store_name.trim()
+      : '';
+
+  const handleProvisionStore = useCallback(async () => {
+    if (!pendingStoreName) return;
+    setCreatingStore(true);
+    setStoreError(null);
+    try {
+      await createStoreWithOwner(pendingStoreName);
+      await refreshTenant();
+    } catch {
+      setStoreError('Gagal membuat toko untuk akun Anda. Silakan coba lagi.');
+    } finally {
+      setCreatingStore(false);
+    }
+  }, [pendingStoreName, refreshTenant]);
+
+  useEffect(() => {
+    if (
+      authLoading ||
+      tenantLoading ||
+      !isAuthenticated ||
+      !user?.email_confirmed_at ||
+      memberId ||
+      !pendingStoreName ||
+      attemptedRef.current
+    ) {
+      return;
+    }
+
+    attemptedRef.current = true;
+    void handleProvisionStore();
+  }, [
+    authLoading,
+    tenantLoading,
+    isAuthenticated,
+    user?.email_confirmed_at,
+    memberId,
+    pendingStoreName,
+    handleProvisionStore,
+  ]);
+
+  if (authLoading || (isAuthenticated && user?.email_confirmed_at && (tenantLoading || creatingStore))) {
     return (
       <div className="min-h-screen bg-albany-cream flex items-center justify-center px-4">
-        <p className="text-sm font-medium text-albany-green">Memproses verifikasi email...</p>
+        <p className="text-sm font-medium text-albany-green">
+          {creatingStore ? 'Menyiapkan toko Anda...' : 'Memproses verifikasi email...'}
+        </p>
       </div>
     );
   }
@@ -81,8 +133,30 @@ export function AuthCallbackPage() {
     );
   }
 
+  if (storeError) {
+    return (
+      <AuthLayout title="Gagal Membuat Toko" subtitle="Terjadi kendala saat menyiapkan bisnis Anda.">
+        <div className="space-y-4 text-sm text-stone-700">
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-red-700"
+          >
+            {storeError}
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleProvisionStore()}
+            className="w-full rounded-xl bg-albany-green px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95 cursor-pointer"
+          >
+            Coba Lagi
+          </button>
+        </div>
+      </AuthLayout>
+    );
+  }
+
   if (isAuthenticated && user?.email_confirmed_at) {
-    return <Navigate to="/session-ready" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   if (isAuthenticated && !user?.email_confirmed_at) {

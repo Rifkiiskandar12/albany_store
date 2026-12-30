@@ -13,6 +13,7 @@ import { SessionReadyPage } from '../features/auth/SessionReadyPage';
 import { UpdatePasswordPage } from '../features/auth/UpdatePasswordPage';
 import { VerifyEmailPage } from '../features/auth/VerifyEmailPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
+import { TeamManagementPage } from '../features/team/TeamManagementPage';
 
 export function AppRouter() {
   return (
@@ -50,6 +51,18 @@ export function AppRouter() {
                 allowedRoles={['owner', 'digital_service_operator', 'delivery_operator']}
               >
                 <DashboardPage />
+              </RoleGuard>
+            </TenantGuard>
+          </EmailVerifiedGuard>
+        }
+      />
+      <Route
+        path="/team"
+        element={
+          <EmailVerifiedGuard>
+            <TenantGuard>
+              <RoleGuard allowedRoles={['owner']}>
+                <TeamManagementPage />
               </RoleGuard>
             </TenantGuard>
           </EmailVerifiedGuard>

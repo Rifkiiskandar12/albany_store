@@ -7,7 +7,7 @@ interface GuestGuardProps {
   redirectTo?: string;
 }
 
-export function GuestGuard({ children, redirectTo = '/session-ready' }: GuestGuardProps) {
+export function GuestGuard({ children, redirectTo = '/dashboard' }: GuestGuardProps) {
   const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
