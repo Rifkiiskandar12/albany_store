@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-albany-green: #173D32;
+  --color-albany-cream: #F6F5F0;
+  --color-albany-gold: #D9A441;
+  --font-sans: "Inter", "Aptos", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--color-albany-cream);
+  color: #1f2937;
+  font-family: var(--font-sans);
+}
