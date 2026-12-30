@@ -46,8 +46,28 @@ export function TeamManagementPage() {
   }, [storeId]);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    if (!storeId) return;
+    let active = true;
+
+    Promise.all([fetchStoreMembers(storeId), fetchStoreInvitations()])
+      .then(([membersData, invitationsData]) => {
+        if (!active) return;
+        setMembers(membersData);
+        setInvitations(invitationsData);
+        setError(null);
+      })
+      .catch(() => {
+        if (!active) return;
+        setError('Gagal memuat data anggota dan undangan. Pastikan MFA Owner (AAL2) aktif.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [storeId]);
 
   const handleInvite = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
