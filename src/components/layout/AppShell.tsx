@@ -19,19 +19,17 @@ const ROLE_LABELS: Record<AppRole, string> = {
 const NAV_BY_ROLE: Record<AppRole, NavItem[]> = {
   owner: [
     { label: 'Beranda', to: '/dashboard' },
-    { label: 'Kasir', to: '/dashboard?tab=kasir' },
-    { label: 'Inventaris', to: '/dashboard?tab=inventaris' },
-    { label: 'Pesanan', to: '/dashboard?tab=pesanan' },
+    { label: 'Kasir', to: '/sales' },
+    { label: 'Inventaris', to: '/products' },
+    { label: 'Anggota', to: '/team' },
   ],
   digital_service_operator: [
     { label: 'Beranda', to: '/dashboard' },
-    { label: 'Transaksi Digital', to: '/dashboard?tab=digital' },
-    { label: 'Riwayat', to: '/dashboard?tab=riwayat' },
+    { label: 'Transaksi Digital', to: '/digital-transactions' },
   ],
   delivery_operator: [
     { label: 'Tugas', to: '/dashboard' },
-    { label: 'Pesanan', to: '/dashboard?tab=pesanan' },
-    { label: 'Pengiriman', to: '/dashboard?tab=pengiriman' },
+    { label: 'Pengiriman', to: '/deliveries' },
   ],
 };
 
