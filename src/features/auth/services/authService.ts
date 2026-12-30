@@ -60,3 +60,13 @@ export async function updatePassword(newPassword: string): Promise<void> {
     throw error;
   }
 }
+
+export async function resendVerificationEmail(email: string): Promise<void> {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: email.trim(),
+  });
+  if (error) {
+    throw error;
+  }
+}
