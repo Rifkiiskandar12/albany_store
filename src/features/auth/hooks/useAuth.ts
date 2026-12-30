@@ -1,0 +1,11 @@
+import { useContext } from 'react';
+import { AuthContext } from '../context/authContextObject';
+import type { AuthContextValue } from '../context/authContextObject';
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+}
